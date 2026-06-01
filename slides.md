@@ -1541,64 +1541,24 @@ layout: two-cols
 
 ::right::
 
-<div v-click="1" class="hep-dash">
-<div class="dash-head">hep-packaging-coordination · on conda-forge</div>
+<a v-click="1" href="https://github.com/hep-packaging-coordination" class="hep-shot">
+  <img src="/hep-coordination.png" alt="HEP Packaging Coordination dashboard" />
+</a>
 
-<table>
-<thead><tr><th>tool</th><th>linux-64</th><th>osx-arm64</th><th>win-64</th></tr></thead>
-<tbody>
-<tr><td>root</td><td>✓</td><td>✓</td><td>—</td></tr>
-<tr><td>lhapdf</td><td>✓</td><td>✓</td><td>✓</td></tr>
-<tr><td>pythia8</td><td>✓</td><td>✓</td><td>—</td></tr>
-<tr><td>collier</td><td>✓</td><td>✓</td><td>✓</td></tr>
-<tr><td>eko</td><td>✓</td><td>✓</td><td>✓</td></tr>
-<tr><td>pyhf</td><td>✓</td><td>✓</td><td>✓</td></tr>
-</tbody>
-</table>
-
-<div class="dash-chips">
-<span>Analysis</span><span>Simulation</span><span>Grid</span><span>ATLAS</span><span>CMS</span><span>LHCb</span><span>Scikit-HEP</span>
-</div>
-</div>
-
-<div class="mt-2 text-xs italic opacity-60">
-illustrative — the real dashboard lives at github.com/hep-packaging-coordination
+<div class="mt-2 text-xs italic opacity-70">
+live dashboard: <a href="https://github.com/hep-packaging-coordination">github.com/hep-packaging-coordination</a>
 </div>
 
 <style scoped>
-.hep-dash {
+.hep-shot {
+  display: block;
   border: 1px solid var(--tufte-rule);
   border-radius: 6px;
-  background: var(--tufte-bg, #fffff8);
+  overflow: hidden;
   box-shadow: 0 2px 6px rgba(0,0,0,0.10);
-  padding: 0.6rem 0.8rem;
+  background: #fffff8;
 }
-.hep-dash .dash-head {
-  font-family: var(--tufte-mono);
-  font-size: 0.72rem;
-  color: var(--tufte-muted, #888);
-  margin-bottom: 0.4rem;
-}
-.hep-dash table { width: 100%; font-size: 0.8rem; border-collapse: collapse; }
-.hep-dash th {
-  font-weight: 400; font-style: italic; text-align: center;
-  color: var(--tufte-muted, #888); border-bottom: 1px solid var(--tufte-rule);
-  padding: 0.15rem 0.3rem;
-}
-.hep-dash td { text-align: center; padding: 0.18rem 0.3rem; }
-.hep-dash td:first-child, .hep-dash th:first-child {
-  text-align: left; font-family: var(--tufte-mono); color: var(--tufte-text);
-}
-.hep-dash tbody td:not(:first-child) { color: #2a8c3e; font-weight: 600; }
-.hep-dash .dash-chips {
-  display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.6rem;
-}
-.hep-dash .dash-chips span {
-  font-family: var(--tufte-serif); font-style: italic; font-size: 0.62rem;
-  color: var(--tufte-muted, #888);
-  border: 1px solid var(--tufte-rule); border-radius: 10px;
-  padding: 0.05rem 0.45rem;
-}
+.hep-shot img { width: 100%; display: block; }
 </style>
 
 <!--
@@ -1606,75 +1566,6 @@ The "you're not alone" slide. A whole experiment ecosystem coordinates
 its packaging on conda-forge and tracks it on a public dashboard. Ties
 back to Bioconda — communities, not lonely tarballs. Cross-platform incl.
 arm64 Mac is the headline.
--->
-
----
-layout: center
-class: text-center
----
-
-# Security & Trust
-### who built the thing you just installed?
-
----
-
-# The Supply-Chain Problem
-
-<v-clicks depth="2">
-
-- A package manager runs **other people's code on your machine** — at install *and* at runtime.
-- The 2024 **`xz`/liblzma** backdoor: a malicious maintainer nearly shipped an SSH backdoor to every Linux distro.
-- On `pypi` / `npm`: anyone can publish anything, from any laptop, instantly. Typosquats and account takeovers are routine.
-- For science this is also a *correctness* problem: a swapped binary silently changes your results.
-
-</v-clicks>
-
-<div v-click class="mt-6 text-center text-[var(--tufte-accent,#c14a26)]">
-<em>Reproducible isn't enough — you also want to know <strong>what</strong> you reproduced.</em>
-</div>
-
----
-
-# How conda-forge raises the bar
-
-<div class="grid grid-cols-2 gap-8 mt-4">
-
-<div>
-
-<v-clicks depth="2">
-
-- **No developer-machine publishing.** Every artifact is built by conda-forge's CI from a reviewed recipe.
-- **Human review** of each new feedstock (and of who can touch it).
-- **Pinned + hashed** in your `pixi.lock`: an install either matches the hash or fails.
-- Recipes can embed an **SBOM** — e.g. `cargo-auditable` bakes the dependency tree into the binary.
-
-</v-clicks>
-
-</div>
-
-<div>
-
-<v-clicks depth="2">
-
-- We went further: **Sigstore attestations** for conda packages *(CEP — I wrote it)*:
-  - **Fulcio** issues a short-lived cert tied to the *GitHub identity* that built the package,
-  - **Rekor** is an append-only **transparency log** — every signature is public and tamper-evident,
-  - so you can prove *"this `.conda` was built by conda-forge's CI, from that commit"* — keyless, no secrets to leak.
-
-</v-clicks>
-
-</div>
-
-</div>
-
-<div v-click class="mt-5 text-center text-[var(--tufte-accent,#c14a26)]">
-<em>Curated build + lock-file hashes + transparency log = a chain you can actually verify.</em>
-</div>
-
-<!--
-I can speak to the Sigstore CEP first-hand. Keep it concrete: Fulcio =
-"who", Rekor = "publicly logged so removal is detectable", attestation
-ties artifact ↔ source ↔ builder.
 -->
 
 ---
@@ -2385,12 +2276,11 @@ impl Interner
 <div class="text-left mt-4">
 <v-clicks>
 
-- **`Rattler`**. Parallel download, extract and link, bounded by an IO semaphore.
-- **`Rattler`**. Reflinks first, then hardlinks, then copy. Fresh envs cost almost nothing.
-- **`Rattler`**. Sparse `.conda` fetches over HTTP range requests. Often skip the full archive.
-- **`Rattler`**. Sharded `zstd` repodata, conditional GET. Warm start is nearly free.
-- **`Resolvo`**. Lazy CDCL solving. Only fetches metadata for packages it actually considers.
-
+- Agressively parallelize download, extract and installation thanks to Rust.
+- Use reflinks first, then hardlinks, then copy. Fresh envs cost almost nothing.
+- Create new standards (like "sharded repodata") to eliminate large JSON reads and better caching.
+- Keep optimizing the SAT solver with our large real world benchmark (and lately AI driven improvements).
+ 
 </v-clicks>
 </div>
 
@@ -2400,6 +2290,48 @@ impl Interner
 
 <!--
 Verified in the source: rattler `crates/rattler/src/install/installer/mod.rs` (FuturesUnordered, IO semaphore), `link.rs` (LinkMethod::Reflink/Hardlink/Copy + memmap2 prefix patch), `package_streaming/src/reqwest/sparse.rs` (range requests), `repodata_gateway/src/gateway/sharded_subdir/` (sharded zstd msgpack), resolvo `src/solver/` (CDCL/watched-literals/VSIDS) + lazy DependencyProvider.
+-->
+
+---
+layout: two-cols
+---
+
+# Build your own?
+
+<br/>
+
+<v-clicks>
+
+- Computer scientists love to come up with new languages.
+- Now you can **re-use battle-hardened primitives** to roll your own package-management tooling.
+- `rattler`, `resolvo`, `rattler-build` are all libraries — pick what you need.
+- Read more in our <a href="https://prefix-dev.github.io/rattler-book/">"book"</a>.
+
+</v-clicks>
+
+::right::
+
+<a href="https://prefix-dev.github.io/rattler-book/" class="book-shot">
+  <img src="/rattler-book.png" alt="The Rattler Book" />
+</a>
+
+<style scoped>
+.book-shot {
+  display: block;
+  max-width: 22rem;
+  margin: 0 auto;
+  border: 1px solid var(--tufte-rule);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.14);
+  background: #fffff8;
+}
+.book-shot img { width: 100%; display: block; }
+</style>
+
+<!--
+Capstone of the internals: the primitives are libraries, not just a CLI.
+For a CS crowd this is the "go build something" invitation.
 -->
 
 ---
@@ -2442,7 +2374,7 @@ Verified in the source: rattler `crates/rattler/src/install/installer/mod.rs` (F
 
 # Come Build With Us
 
-### I hope this was inspiring — now jump in
+### Join us in conda-forge, bioconda & Pixi!
 
 <div class="cta-cards mt-6 grid grid-cols-2 gap-6">
 
@@ -2462,7 +2394,7 @@ Verified in the source: rattler `crates/rattler/src/install/installer/mod.rs` (F
 
 <div v-click="3" class="cta-offer mt-6">
 <strong>Got scientific software that isn't packaged yet?</strong><br/>
-Bring it to me — I'll help you get it onto conda-forge / Bioconda, hands-on.
+We love to help, feel free to ask me for conda-forge / Bioconda, hands-on recipe help.
 <div class="cta-contact">Wolf Vollprecht · <a href="mailto:hi@prefix.dev">hi@prefix.dev</a></div>
 </div>
 
@@ -2542,3 +2474,73 @@ class: text-center
   <a href="https://github.com/prefix-dev/rattler-build"><img src="/logos/rattler-build-banner.webp" alt="rattler-build" class="max-h-30 object-contain drop-shadow-md" /></a>
   <a href="https://github.com/prefix-dev/resolvo"><img src="/logos/resolvo-banner.webp" alt="resolvo" class="max-h-30 object-contain drop-shadow-md" /></a>
 </div>
+
+
+---
+layout: center
+class: text-center
+---
+
+# Security & Trust
+### who built the thing you just installed?
+
+---
+
+# The Supply-Chain Problem
+
+<v-clicks depth="2">
+
+- A package manager runs **other people's code on your machine** — at install *and* at runtime.
+- The 2024 **`xz`/liblzma** backdoor: a malicious maintainer nearly shipped an SSH backdoor to every Linux distro.
+- On `pypi` / `npm`: anyone can publish anything, from any laptop, instantly. Typosquats and account takeovers are routine.
+- For science this is also a *correctness* problem: a swapped binary silently changes your results.
+
+</v-clicks>
+
+<div v-click class="mt-6 text-center text-[var(--tufte-accent,#c14a26)]">
+<em>Reproducible isn't enough — you also want to know <strong>what</strong> you reproduced.</em>
+</div>
+
+---
+
+# How conda-forge raises the bar
+
+<div class="grid grid-cols-2 gap-8 mt-4">
+
+<div>
+
+<v-clicks depth="2">
+
+- **No developer-machine publishing.** Every artifact is built by conda-forge's CI from a reviewed recipe.
+- **Human review** of each new feedstock (and of who can touch it).
+- **Pinned + hashed** in your `pixi.lock`: an install either matches the hash or fails.
+- Recipes can embed an **SBOM** — e.g. `cargo-auditable` bakes the dependency tree into the binary.
+
+</v-clicks>
+
+</div>
+
+<div>
+
+<v-clicks depth="2">
+
+- We went further: **Sigstore attestations** for conda packages *(CEP — I wrote it)*:
+  - **Fulcio** issues a short-lived cert tied to the *GitHub identity* that built the package,
+  - **Rekor** is an append-only **transparency log** — every signature is public and tamper-evident,
+  - so you can prove *"this `.conda` was built by conda-forge's CI, from that commit"* — keyless, no secrets to leak.
+
+</v-clicks>
+
+</div>
+
+</div>
+
+<div v-click class="mt-5 text-center text-[var(--tufte-accent,#c14a26)]">
+<em>Curated build + lock-file hashes + transparency log = a chain you can actually verify.</em>
+</div>
+
+<!--
+I can speak to the Sigstore CEP first-hand. Keep it concrete: Fulcio =
+"who", Rekor = "publicly logged so removal is detectable", attestation
+ties artifact ↔ source ↔ builder.
+-->
