@@ -423,7 +423,7 @@ class: text-center
 
 - Mamba was C++, so I knew the domain there,
 - Started **prefix.dev** and got funding,
-- Hired Tim and another developer,
+- Hired Tim and Bas,
 - I wanted to keep using C++,
 - but the team voted Rust, 2 against 1!
 - **So we rewrote it in Rust**
