@@ -26,33 +26,48 @@ highlighter: shiki
 
 <div class="mt-24 text-sm opacity-80">
 Wolf Vollprecht at <img src="/prefix-logo.svg" class="inline align-middle h-5 mx-1" alt="prefix.dev" />
-<br/>
-<span class="italic">invited by Prof. Johannes Köster · Bioconda</span>
 </div>
 
 
 ---
 
-# Who am I?
+# Installing ROS at an Apple Store
 
-
-<img src="/wolf.jpeg" class="absolute right-24 top-24 w-44 rounded-full" alt="Wolf" />
-<div class="absolute right-12 bottom-24 w-72 h-44">
-  <img v-click="[4, 5]" src="/logos/mamba.png" class="absolute inset-0 w-full h-full object-contain" alt="mamba" />
-  <img v-click="[5, 6]" src="/logos/robostack.png" class="absolute inset-0 w-full h-full object-contain rounded shadow" alt="Robostack" />
-  <img v-click="[6, 7]" src="/prefix-logo.svg" class="absolute inset-0 w-full h-full object-contain" alt="prefix.dev" />
-  <RiveAnimation v-click="7" src="/paxton_animation.riv" class="absolute inset-0 w-full h-full" />
+<div class="hook-shot">
+  <a href="https://x.com/i/status/2061429943603478819">
+    <img src="/macbook-ros.png" alt="ROS running on a MacBook" />
+  </a>
 </div>
 
-<v-clicks depth="2">
-
-- Wolf Vollprecht
-  - Github: [wolfv](https://github.com/wolfv)
-- Studied Mechanical Engineering, then Robotics at ETH Zurich
-- Founder of <img src="/prefix-logo.svg" class="inline align-middle h-5 mx-1" alt="prefix.dev" />
-
-</v-clicks>
-
+<style scoped>
+.hook-shot {
+  display: block;
+  width: 30%;
+  height: fit-content;
+  max-height: 100%;
+  margin: 1.2rem auto 0;
+  border: 1px solid var(--tufte-rule);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+  background: #fffff8;
+}
+.hook-shot img {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: 100%;
+}
+.hook-cap {
+  text-align: center;
+  margin-top: 0.9rem;
+  font-family: var(--tufte-serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--tufte-muted, #555);
+}
+.hook-cap a { font-style: normal; color: var(--tufte-accent, #c14a26); }
+</style>
 
 ---
 
@@ -63,11 +78,10 @@ Wolf Vollprecht at <img src="/prefix-logo.svg" class="inline align-middle h-5 mx
 <v-clicks depth="2">
 
 - A *Nature* survey of 1,500 scientists: **>70%** failed to reproduce another's experiments; **>50%** failed to reproduce their *own*.
-- A huge share of computational results can't be re-run a year later:
+- Even for computer science - reproducing can be hard:
   - the exact compiler / BLAS / CUDA version is gone,
   - a transitive dependency silently changed,
-  - the `README` says *"just pip install and run"* — it doesn't.
-- The code is often fine. **The environment rotted.**
+  - the `README` says *"just pip install and run"*
 
 </v-clicks>
 
@@ -75,37 +89,24 @@ Wolf Vollprecht at <img src="/prefix-logo.svg" class="inline align-middle h-5 mx
 <em>Reproducibility = code + data + <strong>the exact environment it ran in</strong>.</em>
 </div>
 
-<!--
-Open on the pain the audience feels. Don't oversell numbers; the point is
-that environments rot, and that's the part we can actually fix.
--->
-
 ---
 
-# Research Software Doesn't Get *Finished*
+# Who am I?
 
-<img src="/paxton.png" class="absolute right-12 bottom-12 w-52" alt="Paxton" />
 
-<v-clicks depth="2">
-
-- A PhD writes a brilliant tool. It lives as:
-  - a folder of scripts, a `conda env` someone remembers, a `requirements.txt` from 2022.
-- It works for *them*, on *their* laptop, until they graduate.
-- The last 10% — **packaging it so anyone can install it** — never happens:
-  - it feels hard, boring, and unrewarded,
-  - "I'll do it after the paper" (narrator: they did not).
-- Result: great science that nobody else can run.
-
-</v-clicks>
-
-<div v-click class="mt-4 italic text-[var(--tufte-muted,#888)]">
-This talk: how Pixi & the conda ecosystem can help!
+<img src="/wolf.jpeg" class="absolute right-24 top-24 w-44 rounded-full" alt="Wolf" />
+<div class="absolute right-12 bottom-24 w-72 h-44">
+  <RiveAnimation src="/paxton_animation.riv" class="absolute inset-0 w-full h-full" />
 </div>
 
-<!--
-This is Johannes' core point: people don't package their software to the
-end. Land it emotionally — everyone in the room has a tool like this.
--->
+<v-clicks depth="1">
+
+- Wolf Vollprecht
+  - Github: [wolfv](https://github.com/wolfv)
+- Studied Mechanical Engineering, then Robotics at ETH Zurich
+- Founder of <img src="/prefix-logo.svg" class="inline align-middle h-5 mx-1" alt="prefix.dev" />
+
+</v-clicks>
 
 ---
 
@@ -225,14 +226,6 @@ The through-line: Silverstripe (PHP) → QuantStack (C++/Jupyter) → mamba →
 conda-forge → prefix.dev. Tell it as "I kept landing in package-management
 problems in every ecosystem I touched."
 -->
-
----
-layout: center
-class: text-center
----
-
-# Under the Hood
-### *for the curious* — how Pixi is built
 
 ---
 
@@ -732,11 +725,11 @@ Frame conda as a generic native-package system. The talk's earlier
 
 # Bioconda
 
-<img src="/conda.png" class="absolute right-12 w-56 opacity-90" alt="conda" />
+<img src="/bioconda.png" class="absolute right-10 top-16 w-52" alt="Bioconda" />
+
+<div class="biocon-body">
 
 ### conda-forge's sister channel — for the life sciences
-
-<br/>
 
 <v-clicks depth="2">
 
@@ -748,9 +741,15 @@ Frame conda as a generic native-package system. The talk's earlier
 
 </v-clicks>
 
+</div>
+
 <div v-click class="mt-5 text-center text-[var(--tufte-accent,#c14a26)]">
 <em>If your field has a channel, packaging your tool means joining an ecosystem — not shipping a lonely tarball.</em>
 </div>
+
+<style scoped>
+.biocon-body { max-width: 58%; }
+</style>
 
 <!--
 Nod to the host. The point for students: there's already a curated home
@@ -1183,19 +1182,159 @@ layout: center
 class: text-center
 ---
 
-# Finishing your software
+<div class="stork-art">
+  <img src="/stork_baby.webp" alt="a stork delivering a package" />
+</div>
 
-### the last 10% — from *"a folder of scripts"* to *"`pixi add mytool`"*
+# But where do the packages come from
+
+### Distribute your tools to the world!
 
 <div class="mt-6 text-left max-w-2xl mx-auto">
 <v-clicks>
 
-- A package = your code + a **recipe** that says how to build it.
-- conda-forge / Bioconda already have the compilers and the CI.
-- The claim: this is an **afternoon**, not a quarter.
+*Two ways*
+
+- A recipe and submit it to conda-forge or bioconda
+- Self-publish with `pixi build`
 
 </v-clicks>
 </div>
+
+
+<style scoped>
+.stork-art { display: flex; justify-content: center; margin-bottom: 1.5rem; }
+.stork-art img {
+  max-height: 20vh;
+
+  width: auto;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+</style>
+
+---
+
+# Rattler-Build, the Package Builder
+
+<div class="grid grid-cols-12 gap-6 mt-2">
+
+<div class="col-span-9">
+
+<v-clicks>
+
+- A from-scratch replacement for `conda-build`, written in Rust.
+- Standalone binary, *no Python in the build pipeline*.
+- New, stricter `recipe.yaml` schema (CEP-13/14), Jinja-templated.
+- Cross-platform: Linux, macOS, Windows; reproducible-ish.
+- Already used to build many `conda-forge` packages.
+
+</v-clicks>
+
+</div>
+
+<div class="col-span-3 flex justify-center">
+  <img src="/logos/paxton-builder.png" alt="rattler-build" class="w-32 drop-shadow-md" />
+</div>
+
+</div>
+
+<div v-click="6" class="rb-flow mt-2">
+
+<svg viewBox="0 0 760 110" class="w-full" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <marker id="rb-arrow" viewBox="0 0 10 10" refX="9" refY="5"
+      markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c14a26" />
+    </marker>
+  </defs>
+
+  <rect x="10"  y="20" width="150" height="60" rx="4" class="rb-box" />
+  <text x="85"  y="48" class="rb-name">recipe.yaml</text>
+  <text x="85"  y="66" class="rb-role">+ Jinja vars</text>
+  <line x1="162" y1="50" x2="198" y2="50" class="rb-arrow" marker-end="url(#rb-arrow)" />
+
+  <rect x="200" y="20" width="170" height="60" rx="4" class="rb-box" />
+  <text x="285" y="44" class="rb-name">build env</text>
+  <text x="285" y="62" class="rb-role">solve, fetch, link</text>
+  <text x="285" y="76" class="rb-role">(uses rattler)</text>
+  <line x1="372" y1="50" x2="408" y2="50" class="rb-arrow" marker-end="url(#rb-arrow)" />
+
+  <rect x="410" y="20" width="170" height="60" rx="4" class="rb-box" />
+  <text x="495" y="44" class="rb-name">run script</text>
+  <text x="495" y="62" class="rb-role">capture file list</text>
+  <text x="495" y="76" class="rb-role">+ patch prefixes</text>
+  <line x1="582" y1="50" x2="618" y2="50" class="rb-arrow" marker-end="url(#rb-arrow)" />
+
+  <rect x="620" y="20" width="130" height="60" rx="4" class="rb-box rb-box--out" />
+  <text x="685" y="48" class="rb-name">.conda</text>
+  <text x="685" y="66" class="rb-role">archive</text>
+</svg>
+
+</div>
+
+<style scoped>
+.rb-flow svg { font-family: var(--tufte-serif); max-width: 100%; max-height: 7rem; }
+.rb-box      { fill: #fffff8; stroke: #333; stroke-width: 1.4; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.14)); }
+.rb-box--out { stroke: #c14a26; }
+.rb-name     { font: 16px "et-book", serif; font-weight: bold; fill: #111; text-anchor: middle; }
+.rb-role     { font: italic 11px "et-book", serif; fill: #555; text-anchor: middle; }
+.rb-arrow    { stroke: #c14a26; stroke-width: 1.6; fill: none; }
+</style>
+
+---
+layout: two-cols
+---
+
+# Get it onto conda-forge
+
+### one PR, then bots do the rest
+
+<v-clicks depth="2">
+
+- Fork **`staged-recipes`**, drop in a `recipe.yaml`, open a PR.
+- A maintainer reviews; CI builds on **Linux, macOS, Windows** for you.
+- Merge → you get a **feedstock** repo and your package is live.
+- From then on, bots keep it alive:
+  - `regro-cf-autotick-bot` opens a PR on every new upstream release,
+  - rebuilds when a dependency bumps its ABI.
+- Your tool is now `pixi add mytool` for *the whole world* — and reproducible.
+
+</v-clicks>
+
+::right::
+
+```yaml
+# recipe.yaml — that's the whole thing
+package:
+  name: mytool
+  version: "0.3.1"
+
+source:
+  url: https://github.com/me/mytool/archive/v0.3.1.tar.gz
+  sha256: 9c1e…
+
+build:
+  number: 0
+  script: python -m pip install . -vv
+
+requirements:
+  host:
+    - python
+    - pip
+  run:
+    - python >=3.10
+    - numpy
+
+tests:
+  - python:
+      imports: [mytool]
+```
+
+<!--
+The "afternoon, not a quarter" payoff. Stress: you don't run the builds,
+you don't maintain the matrix, the bots chase upstream for you.
+-->
 
 ---
 
@@ -1260,6 +1399,49 @@ Don't read the bullets; let them land. Pivot straight to the demo.
 ```
 
 </div>
+
+---
+layout: two-cols
+---
+
+# Publish to Your Own Channel: `pixi publish`
+
+### the instant route — no review queue
+
+<v-clicks depth="2">
+
+- Built a package? **`pixi publish https://prefix.dev/<your-channel>`** builds *and* uploads in one step.
+- Anyone can use it right away: `pixi add -c https://prefix.dev/<channel> mytool`.
+- Targets beyond prefix.dev: **anaconda.org, quetz, Artifactory, S3** — your channel, your rules.
+- Perfect for **internal/lab tools, pre-release builds**, or before you're ready for public review.
+
+</v-clicks>
+
+::right::
+
+```bash
+# build + upload in one step
+$ pixi publish https://prefix.dev/my-lab
+
+# …or two steps, for more control
+$ pixi build --output-dir ./out
+$ pixi upload prefix \
+    --channel my-lab ./out/*.conda
+
+# then, anyone, anywhere:
+$ pixi add -c https://prefix.dev/my-lab mytool
+```
+
+<div class="mt-4 text-sm text-[var(--tufte-accent,#c14a26)]">
+<em>Two routes, one recipe: your channel <strong>now</strong> — or conda-forge for curated, community reach (next).</em>
+</div>
+
+<!--
+The self-publish route, contrasted with the conda-forge community route on
+the next slide. Same recipe.yaml feeds both. Stress the "internal tool /
+pre-release" use case — very relevant for a lab.
+-->
+
 
 <!--
 The wire format is small on purpose: anyone can write a backend.
@@ -1358,167 +1540,6 @@ path: rebuild when mtime / hash moves.
 Two regimes, one lock. Git is content-addressed by SHA so the cache is
 a write-once store. Path deps are the awkward case — we don't own them,
 so we fingerprint and re-check on every pixi run.
--->
-
-
----
-
-# A Real Recipe: `varlociraptor`
-
-<v-clicks depth="2">
-
-- Your host's own variant caller — written in **Rust**, lives on **Bioconda**.
-- One recipe → `pixi add -c bioconda varlociraptor`, on every platform.
-- It uses `rust-htslib`, which links the **C** library `htslib`:
-  - conda-forge ships `htslib` + the compression libs too,
-  - so the *polyglot* build (Rust + C) just works — no system packages.
-- `cargo-auditable` bakes an **SBOM** into the binary *(callback to trust)*.
-
-</v-clicks>
-
-<RecipeCard v-click="2" side="right" class="vlr-recipe">
-
-```yaml
-# bioconda recipe.yaml
-context:
-  version: "8.7.0"
-
-package:
-  name: varlociraptor
-  version: ${{ version }}
-
-source:
-  url: https://github.com/varlociraptor/varlociraptor/archive/v${{ version }}.tar.gz
-  sha256: 4a4d8f…
-
-build:
-  number: 0
-  script:
-    - cargo-auditable install --no-track --locked
-        --root ${{ PREFIX }} --path .
-
-requirements:
-  build:
-    - ${{ compiler('c') }}
-    - ${{ compiler('rust') }}
-    - cargo-auditable
-    - cmake
-    - make
-  host:
-    - htslib
-    - openssl
-    - zlib
-    - bzip2
-    - xz
-```
-
-</RecipeCard>
-
-<div class="absolute left-12 bottom-6 text-xs italic opacity-60">
-recipe shape is illustrative; varlociraptor is maintained by the Köster lab.
-</div>
-
-<style>
-.slidev-layout:has(.vlr-recipe) {
-  overflow: visible !important;
-}
-</style>
-
-
----
-layout: two-cols
----
-
-# Publish to Your Own Channel: `pixi publish`
-
-### the instant route — no review queue
-
-<v-clicks depth="2">
-
-- Built a package? **`pixi publish https://prefix.dev/<your-channel>`** builds *and* uploads in one step.
-- Anyone can use it right away: `pixi add -c https://prefix.dev/<channel> mytool`.
-- Targets beyond prefix.dev: **anaconda.org, quetz, Artifactory, S3** — your channel, your rules.
-- Perfect for **internal/lab tools, pre-release builds**, or before you're ready for public review.
-
-</v-clicks>
-
-::right::
-
-```bash
-# build + upload in one step
-$ pixi publish https://prefix.dev/my-lab
-
-# …or two steps, for more control
-$ pixi build --output-dir ./out
-$ pixi upload prefix \
-    --channel my-lab ./out/*.conda
-
-# then, anyone, anywhere:
-$ pixi add -c https://prefix.dev/my-lab mytool
-```
-
-<div class="mt-4 text-sm text-[var(--tufte-accent,#c14a26)]">
-<em>Two routes, one recipe: your channel <strong>now</strong> — or conda-forge for curated, community reach (next).</em>
-</div>
-
-<!--
-The self-publish route, contrasted with the conda-forge community route on
-the next slide. Same recipe.yaml feeds both. Stress the "internal tool /
-pre-release" use case — very relevant for a lab.
--->
-
----
-layout: two-cols
----
-
-# Get it onto conda-forge
-
-### one PR, then bots do the rest
-
-<v-clicks depth="2">
-
-- Fork **`staged-recipes`**, drop in a `recipe.yaml`, open a PR.
-- A maintainer reviews; CI builds on **Linux, macOS, Windows** for you.
-- Merge → you get a **feedstock** repo and your package is live.
-- From then on, bots keep it alive:
-  - `regro-cf-autotick-bot` opens a PR on every new upstream release,
-  - rebuilds when a dependency bumps its ABI.
-- Your tool is now `pixi add mytool` for *the whole world* — and reproducible.
-
-</v-clicks>
-
-::right::
-
-```yaml
-# recipe.yaml — that's the whole thing
-package:
-  name: mytool
-  version: "0.3.1"
-
-source:
-  url: https://github.com/me/mytool/archive/v0.3.1.tar.gz
-  sha256: 9c1e…
-
-build:
-  number: 0
-  script: python -m pip install . -vv
-
-requirements:
-  host:
-    - python
-    - pip
-  run:
-    - python >=3.10
-    - numpy
-
-tests:
-  - python:
-      imports: [mytool]
-```
-
-<!--
-The "afternoon, not a quarter" payoff. Stress: you don't run the builds,
-you don't maintain the matrix, the bots chase upstream for you.
 -->
 
 ---
@@ -1741,16 +1762,16 @@ server. Great for paper supplements and teaching.
 layout: two-cols
 ---
 
-# GPUs without the `module load`
+# GPU support
 
 <v-clicks depth="2">
 
 - conda-forge ships the **whole CUDA stack as packages** — `cuda-version`, `cudnn`, `pytorch` GPU builds.
-- No `module load cuda/12.2`, no root, no hand-built Docker image.
 - Tell pixi the machine has a GPU via **`system-requirements`**:
   - it then resolves **GPU builds**; without it you get CPU builds.
 - `__cuda` is a **virtual package** — pixi detects the driver and solves against it.
 - One manifest, **two environments** (cpu / gpu) — the lock file pins the exact CUDA build.
+- `pytorch-gpu`, `jax`, `tensorflow`, `cutile-python`, ...
 
 </v-clicks>
 
@@ -2202,75 +2223,6 @@ impl Interner
 
 ---
 
-# Rattler-Build, the Package Builder
-
-<div class="grid grid-cols-12 gap-6 mt-2">
-
-<div class="col-span-9">
-
-<v-clicks>
-
-- A from-scratch replacement for `conda-build`, written in Rust.
-- Standalone binary, *no Python in the build pipeline*.
-- New, stricter `recipe.yaml` schema (CEP-13/14), Jinja-templated.
-- Cross-platform: Linux, macOS, Windows; reproducible-ish.
-- Already used to build many `conda-forge` packages.
-
-</v-clicks>
-
-</div>
-
-<div class="col-span-3 flex justify-center">
-  <img src="/logos/paxton-builder.png" alt="rattler-build" class="w-32 drop-shadow-md" />
-</div>
-
-</div>
-
-<div v-click="6" class="rb-flow mt-2">
-
-<svg viewBox="0 0 760 110" class="w-full" preserveAspectRatio="xMidYMid meet">
-  <defs>
-    <marker id="rb-arrow" viewBox="0 0 10 10" refX="9" refY="5"
-      markerWidth="9" markerHeight="9" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c14a26" />
-    </marker>
-  </defs>
-
-  <rect x="10"  y="20" width="150" height="60" rx="4" class="rb-box" />
-  <text x="85"  y="48" class="rb-name">recipe.yaml</text>
-  <text x="85"  y="66" class="rb-role">+ Jinja vars</text>
-  <line x1="162" y1="50" x2="198" y2="50" class="rb-arrow" marker-end="url(#rb-arrow)" />
-
-  <rect x="200" y="20" width="170" height="60" rx="4" class="rb-box" />
-  <text x="285" y="44" class="rb-name">build env</text>
-  <text x="285" y="62" class="rb-role">solve, fetch, link</text>
-  <text x="285" y="76" class="rb-role">(uses rattler)</text>
-  <line x1="372" y1="50" x2="408" y2="50" class="rb-arrow" marker-end="url(#rb-arrow)" />
-
-  <rect x="410" y="20" width="170" height="60" rx="4" class="rb-box" />
-  <text x="495" y="44" class="rb-name">run script</text>
-  <text x="495" y="62" class="rb-role">capture file list</text>
-  <text x="495" y="76" class="rb-role">+ patch prefixes</text>
-  <line x1="582" y1="50" x2="618" y2="50" class="rb-arrow" marker-end="url(#rb-arrow)" />
-
-  <rect x="620" y="20" width="130" height="60" rx="4" class="rb-box rb-box--out" />
-  <text x="685" y="48" class="rb-name">.conda</text>
-  <text x="685" y="66" class="rb-role">archive</text>
-</svg>
-
-</div>
-
-<style scoped>
-.rb-flow svg { font-family: var(--tufte-serif); max-width: 100%; max-height: 7rem; }
-.rb-box      { fill: #fffff8; stroke: #333; stroke-width: 1.4; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.14)); }
-.rb-box--out { stroke: #c14a26; }
-.rb-name     { font: 16px "et-book", serif; font-weight: bold; fill: #111; text-anchor: middle; }
-.rb-role     { font: italic 11px "et-book", serif; fill: #555; text-anchor: middle; }
-.rb-arrow    { stroke: #c14a26; stroke-width: 1.6; fill: none; }
-</style>
-
----
-
 # Why so fast?
 
 <div class="text-left mt-4">
@@ -2333,42 +2285,6 @@ layout: two-cols
 Capstone of the internals: the primitives are libraries, not just a CLI.
 For a CS crowd this is the "go build something" invitation.
 -->
-
----
-
-# Putting It All Together
-
-<div class="grid grid-cols-2 gap-x-10 gap-y-2 mt-4">
-
-<div>
-
-<v-clicks depth="2">
-
-- **The environment is the hard part** — pin it with a `pixi.lock`, commit it, and your results survive.
-- **Finish your software.** A `recipe.yaml` + a PR to conda-forge / Bioconda turns a script into `pixi add mytool` for everyone.
-- **Trust what you install:** curated builds, hashed lock files, Sigstore transparency.
-
-</v-clicks>
-
-</div>
-
-<div>
-
-<v-clicks depth="2">
-
-- **Pixi and containers aren't rivals** — develop with pixi, ship the lock file inside an Apptainer/Docker image (`pixitainer`, `pixi-docker`).
-- **GPUs and HPC, reproducibly** — the CUDA stack is just packages; the lock file runs the same on your laptop and the cluster.
-- It's **fast, cross-platform, and fun** — and it's the same ecosystem your field already uses.
-
-</v-clicks>
-
-<div v-click class="mt-5 text-center text-[var(--tufte-accent,#c14a26)]">
-<em>Do the last 10%. Future-you (and your reviewers) will thank you.</em>
-</div>
-
-</div>
-
-</div>
 
 ---
 
@@ -2474,6 +2390,43 @@ class: text-center
   <a href="https://github.com/prefix-dev/rattler-build"><img src="/logos/rattler-build-banner.webp" alt="rattler-build" class="max-h-30 object-contain drop-shadow-md" /></a>
   <a href="https://github.com/prefix-dev/resolvo"><img src="/logos/resolvo-banner.webp" alt="resolvo" class="max-h-30 object-contain drop-shadow-md" /></a>
 </div>
+
+# Putting It All Together
+
+<div class="grid grid-cols-2 gap-x-10 gap-y-2 mt-4">
+
+<div>
+
+<v-clicks depth="2">
+
+- **The environment is the hard part** — pin it with a `pixi.lock`, commit it, and your results survive.
+- **Finish your software.** A `recipe.yaml` + a PR to conda-forge / Bioconda turns a script into `pixi add mytool` for everyone.
+- **Trust what you install:** curated builds, hashed lock files, Sigstore transparency.
+
+</v-clicks>
+
+</div>
+
+<div>
+
+<v-clicks depth="2">
+
+- **Pixi and containers aren't rivals** — develop with pixi, ship the lock file inside an Apptainer/Docker image (`pixitainer`, `pixi-docker`).
+- **GPUs and HPC, reproducibly** — the CUDA stack is just packages; the lock file runs the same on your laptop and the cluster.
+- It's **fast, cross-platform, and fun** — and it's the same ecosystem your field already uses.
+
+</v-clicks>
+
+<div v-click class="mt-5 text-center text-[var(--tufte-accent,#c14a26)]">
+<em>Do the last 10%. Future-you (and your reviewers) will thank you.</em>
+</div>
+
+</div>
+
+</div>
+
+---
+
 
 
 ---
