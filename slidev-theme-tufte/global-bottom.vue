@@ -3,7 +3,7 @@
     v-if="$nav.currentPage > 1"
     class="master-footer"
   >
-    <span class="master-footer__title">Rust Meetup @ JetBrains</span>
+    <span class="master-footer__title">Dagstuhl Tagung</span>
     <span class="master-footer__page">
       {{ $nav.currentPage }} / {{ $nav.total }}
     </span>
