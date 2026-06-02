@@ -22,7 +22,7 @@ highlighter: shiki
 
 # Reproducible Science with Pixi
 
-## Finishing, sharing, and trusting research software
+## Distributing research software easily
 
 <div class="mt-24 text-sm opacity-80">
 Wolf Vollprecht at <img src="/prefix-logo.svg" class="inline align-middle h-5 mx-1" alt="prefix.dev" />
@@ -1034,13 +1034,6 @@ nothing was swapped under you.
 -->
 
 ---
-layout: center
-<!--class: text-center-->
----
-
-# Some more demo's
-
----
 layout: two-cols
 ---
 
@@ -1266,16 +1259,15 @@ you don't maintain the matrix, the bots chase upstream for you.
 layout: two-cols
 ---
 
-# Case Study: a Whole Field Coordinating
+# More Fields Coordinating
 
 ### High-Energy Physics, packaged on conda-forge — with a live dashboard
 
 <v-clicks depth="2">
 
-- HEP software (ROOT, LHAPDF, Pythia, …) used to mean CVMFS, bespoke builds, *"works only on lxplus"*.
 - **HEP Packaging Coordination** (IRIS-HEP, M. Feickert et al.) is getting **cross-platform** builds onto conda-forge.
 - Their org page is a **status dashboard**: every tool × every platform, version badges — grouped by *Analysis, Simulation, ATLAS / CMS / LHCb, Scikit-HEP, …*
-- Payoff: `pixi add root pyhf lhapdf` — reproducible analysis on your laptop (even **arm64 Mac**), CI, and the grid.
+- Payoff: `pixi add root pyhf lhapdf` for reproducible analysis on your laptop
 
 </v-clicks>
 
@@ -1783,7 +1775,6 @@ layout: two-cols
 
 <v-clicks depth="2">
 
-- Clusters are hostile to reproducibility: ancient system Python, `module load` roulette, **no root**.
 - Pixi installs into the **project dir** (`.pixi/`) — no admin, no touching system packages.
 - The **lock file** travels: login node, every compute node, your laptop → the *same* env.
 - Multi-platform lock: develop on `osx-arm64`, run on `linux-64`, from **one manifest**.
@@ -1882,6 +1873,155 @@ environment" is the reproducibility ideal in one image.
 # This is converting the ecosystem to rust
 src: ./pages/converting-to-rust.md
 ---
+
+---
+
+# Rattler, Conda Primitives
+
+<div class="grid grid-cols-12 gap-6 mt-2">
+
+<div class="col-span-9">
+
+<v-clicks>
+
+- A *library*-first reimplementation of conda's primitives in Rust.
+- Used by `pixi`, `prefix.dev`, `py-rattler` (Python bindings), `mise`, parts of `mamba`, and now `conda` itself (`conda --solver rattler`).
+- Async I/O, Multithreaded
+
+</v-clicks>
+
+</div>
+
+<div class="col-span-3 flex justify-center">
+  <img src="/logos/paxton-rattler.png" alt="rattler" class="w-32 drop-shadow-md" />
+</div>
+
+</div>
+
+<div v-click="4" class="rattler-map mt-2">
+
+<svg viewBox="0 0 760 230" class="w-full" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <marker id="rt-arrow" viewBox="0 0 10 10" refX="9" refY="5"
+      markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c14a26" />
+    </marker>
+  </defs>
+
+  <!-- Foundation: conda_types, full width across the top -->
+  <rect x="200" y="10" width="360" height="46" rx="4" class="rt-box rt-box--base" />
+  <text x="380" y="32" class="rt-name">rattler_conda_types</text>
+  <text x="380" y="48" class="rt-role">Version, MatchSpec, RepoData, NoArchType, …</text>
+
+  <!-- Three middle crates -->
+  <rect x="20"  y="100" width="220" height="54" rx="4" class="rt-box" />
+  <text x="130" y="124" class="rt-name">rattler_repodata_gateway</text>
+  <text x="130" y="142" class="rt-role">fetch &amp; parse the index</text>
+
+  <rect x="270" y="100" width="220" height="54" rx="4" class="rt-box" />
+  <text x="380" y="124" class="rt-name">rattler_solve</text>
+  <text x="380" y="142" class="rt-role">resolvo glue for conda</text>
+
+  <rect x="520" y="100" width="220" height="54" rx="4" class="rt-box" />
+  <text x="630" y="124" class="rt-name">rattler_package_streaming</text>
+  <text x="630" y="142" class="rt-role">read / write .conda archives</text>
+
+  <!-- Top-level: rattler -->
+  <rect x="270" y="184" width="220" height="40" rx="4" class="rt-box rt-box--top" />
+  <text x="380" y="210" class="rt-name">rattler</text>
+
+  <!-- Dotted lines from base down to the three middle crates -->
+  <line x1="380" y1="56" x2="130" y2="100" class="rt-link rt-link--dotted" />
+  <line x1="380" y1="56" x2="380" y2="100" class="rt-link rt-link--dotted" />
+  <line x1="380" y1="56" x2="630" y2="100" class="rt-link rt-link--dotted" />
+
+  <!-- Solid arrows from middle crates into rattler -->
+  <line x1="130" y1="154" x2="320" y2="184" class="rt-link" marker-end="url(#rt-arrow)" />
+  <line x1="380" y1="154" x2="380" y2="184" class="rt-link" marker-end="url(#rt-arrow)" />
+  <line x1="630" y1="154" x2="440" y2="184" class="rt-link" marker-end="url(#rt-arrow)" />
+
+  <text x="380" y="76" class="rt-caption">shared types</text>
+</svg>
+
+</div>
+
+<div v-click="5" class="rattler-foot mt-2">
+…and a dozen more (cache, networking, shell, lock, index, menuinst, …): pick what you need.
+</div>
+
+<style scoped>
+.rattler-map svg { font-family: var(--tufte-serif); max-width: 100%; max-height: 11rem; }
+.rattler-map .rt-box {
+  fill: #fffff8;
+  stroke: #333;
+  stroke-width: 1.4;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.14));
+}
+.rattler-map .rt-box--base { stroke: #888; }
+.rattler-map .rt-box--top  { stroke: #c14a26; }
+.rattler-map .rt-name {
+  font: 13px "IBM Plex Mono", Consolas, monospace;
+  fill: var(--tufte-accent, #c14a26);
+  text-anchor: middle;
+}
+.rattler-map .rt-role {
+  font: italic 11px "et-book", serif;
+  fill: #555;
+  text-anchor: middle;
+}
+.rattler-map .rt-caption {
+  font: italic 10.5px "et-book", serif;
+  fill: #888;
+  text-anchor: middle;
+}
+.rattler-map .rt-link {
+  stroke: #c14a26;
+  stroke-width: 1.4;
+  fill: none;
+}
+.rattler-map .rt-link--dotted {
+  stroke: #888;
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+.rattler-foot {
+  font-family: var(--tufte-serif);
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--tufte-accent, #c14a26);
+  text-align: center;
+}
+.snippet-cap {
+  font-family: var(--tufte-serif);
+  font-style: italic;
+  font-size: 0.78rem;
+  color: var(--tufte-muted, #888);
+  margin-bottom: 0.25rem;
+}
+</style>
+
+---
+
+# Why so fast?
+
+<div class="text-left mt-4">
+<v-clicks>
+
+- Agressively parallelize download, extract and installation thanks to Rust.
+- Use reflinks first, then hardlinks, then copy. Fresh envs cost almost nothing.
+- Create new standards (like "sharded repodata") to eliminate large JSON reads and better caching.
+- Keep optimizing the SAT solver with our large real world benchmark (and lately AI driven improvements).
+ 
+</v-clicks>
+</div>
+
+<div v-click class="text-center mt-8 text-[var(--tufte-accent,#c14a26)]">
+<em>Owning the stack means every layer can pull its weight.</em>
+</div>
+
+<!--
+Verified in the source: rattler `crates/rattler/src/install/installer/mod.rs` (FuturesUnordered, IO semaphore), `link.rs` (LinkMethod::Reflink/Hardlink/Copy + memmap2 prefix patch), `package_streaming/src/reqwest/sparse.rs` (range requests), `repodata_gateway/src/gateway/sharded_subdir/` (sharded zstd msgpack), resolvo `src/solver/` (CDCL/watched-literals/VSIDS) + lazy DependencyProvider.
+-->
 
 ---
 
@@ -2063,154 +2203,6 @@ impl Interner
 }
 </style>
 
----
-
-# Rattler, Conda Primitives
-
-<div class="grid grid-cols-12 gap-6 mt-2">
-
-<div class="col-span-9">
-
-<v-clicks>
-
-- A *library*-first reimplementation of conda's primitives in Rust.
-- Used by `pixi`, `prefix.dev`, `py-rattler` (Python bindings), `mise`, parts of `mamba`, and now `conda` itself (`conda --solver rattler`).
-- Async I/O, Multithreaded
-
-</v-clicks>
-
-</div>
-
-<div class="col-span-3 flex justify-center">
-  <img src="/logos/paxton-rattler.png" alt="rattler" class="w-32 drop-shadow-md" />
-</div>
-
-</div>
-
-<div v-click="4" class="rattler-map mt-2">
-
-<svg viewBox="0 0 760 230" class="w-full" preserveAspectRatio="xMidYMid meet">
-  <defs>
-    <marker id="rt-arrow" viewBox="0 0 10 10" refX="9" refY="5"
-      markerWidth="9" markerHeight="9" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c14a26" />
-    </marker>
-  </defs>
-
-  <!-- Foundation: conda_types, full width across the top -->
-  <rect x="200" y="10" width="360" height="46" rx="4" class="rt-box rt-box--base" />
-  <text x="380" y="32" class="rt-name">rattler_conda_types</text>
-  <text x="380" y="48" class="rt-role">Version, MatchSpec, RepoData, NoArchType, …</text>
-
-  <!-- Three middle crates -->
-  <rect x="20"  y="100" width="220" height="54" rx="4" class="rt-box" />
-  <text x="130" y="124" class="rt-name">rattler_repodata_gateway</text>
-  <text x="130" y="142" class="rt-role">fetch &amp; parse the index</text>
-
-  <rect x="270" y="100" width="220" height="54" rx="4" class="rt-box" />
-  <text x="380" y="124" class="rt-name">rattler_solve</text>
-  <text x="380" y="142" class="rt-role">resolvo glue for conda</text>
-
-  <rect x="520" y="100" width="220" height="54" rx="4" class="rt-box" />
-  <text x="630" y="124" class="rt-name">rattler_package_streaming</text>
-  <text x="630" y="142" class="rt-role">read / write .conda archives</text>
-
-  <!-- Top-level: rattler -->
-  <rect x="270" y="184" width="220" height="40" rx="4" class="rt-box rt-box--top" />
-  <text x="380" y="210" class="rt-name">rattler</text>
-
-  <!-- Dotted lines from base down to the three middle crates -->
-  <line x1="380" y1="56" x2="130" y2="100" class="rt-link rt-link--dotted" />
-  <line x1="380" y1="56" x2="380" y2="100" class="rt-link rt-link--dotted" />
-  <line x1="380" y1="56" x2="630" y2="100" class="rt-link rt-link--dotted" />
-
-  <!-- Solid arrows from middle crates into rattler -->
-  <line x1="130" y1="154" x2="320" y2="184" class="rt-link" marker-end="url(#rt-arrow)" />
-  <line x1="380" y1="154" x2="380" y2="184" class="rt-link" marker-end="url(#rt-arrow)" />
-  <line x1="630" y1="154" x2="440" y2="184" class="rt-link" marker-end="url(#rt-arrow)" />
-
-  <text x="380" y="76" class="rt-caption">shared types</text>
-</svg>
-
-</div>
-
-<div v-click="5" class="rattler-foot mt-2">
-…and a dozen more (cache, networking, shell, lock, index, menuinst, …): pick what you need.
-</div>
-
-<style scoped>
-.rattler-map svg { font-family: var(--tufte-serif); max-width: 100%; max-height: 11rem; }
-.rattler-map .rt-box {
-  fill: #fffff8;
-  stroke: #333;
-  stroke-width: 1.4;
-  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.14));
-}
-.rattler-map .rt-box--base { stroke: #888; }
-.rattler-map .rt-box--top  { stroke: #c14a26; }
-.rattler-map .rt-name {
-  font: 13px "IBM Plex Mono", Consolas, monospace;
-  fill: var(--tufte-accent, #c14a26);
-  text-anchor: middle;
-}
-.rattler-map .rt-role {
-  font: italic 11px "et-book", serif;
-  fill: #555;
-  text-anchor: middle;
-}
-.rattler-map .rt-caption {
-  font: italic 10.5px "et-book", serif;
-  fill: #888;
-  text-anchor: middle;
-}
-.rattler-map .rt-link {
-  stroke: #c14a26;
-  stroke-width: 1.4;
-  fill: none;
-}
-.rattler-map .rt-link--dotted {
-  stroke: #888;
-  stroke-width: 1;
-  stroke-dasharray: 3 2;
-}
-.rattler-foot {
-  font-family: var(--tufte-serif);
-  font-style: italic;
-  font-size: 0.85rem;
-  color: var(--tufte-accent, #c14a26);
-  text-align: center;
-}
-.snippet-cap {
-  font-family: var(--tufte-serif);
-  font-style: italic;
-  font-size: 0.78rem;
-  color: var(--tufte-muted, #888);
-  margin-bottom: 0.25rem;
-}
-</style>
-
----
-
-# Why so fast?
-
-<div class="text-left mt-4">
-<v-clicks>
-
-- Agressively parallelize download, extract and installation thanks to Rust.
-- Use reflinks first, then hardlinks, then copy. Fresh envs cost almost nothing.
-- Create new standards (like "sharded repodata") to eliminate large JSON reads and better caching.
-- Keep optimizing the SAT solver with our large real world benchmark (and lately AI driven improvements).
- 
-</v-clicks>
-</div>
-
-<div v-click class="text-center mt-8 text-[var(--tufte-accent,#c14a26)]">
-<em>Owning the stack means every layer can pull its weight.</em>
-</div>
-
-<!--
-Verified in the source: rattler `crates/rattler/src/install/installer/mod.rs` (FuturesUnordered, IO semaphore), `link.rs` (LinkMethod::Reflink/Hardlink/Copy + memmap2 prefix patch), `package_streaming/src/reqwest/sparse.rs` (range requests), `repodata_gateway/src/gateway/sharded_subdir/` (sharded zstd msgpack), resolvo `src/solver/` (CDCL/watched-literals/VSIDS) + lazy DependencyProvider.
--->
 
 ---
 layout: two-cols
@@ -2225,9 +2217,9 @@ layout: two-cols
 - Computer scientists love to come up with new languages.
 - Now you can **re-use battle-hardened primitives** to roll your own package-management tooling.
 - `rattler`, `resolvo`, `rattler-build` are all libraries — pick what you need.
-- Read more in our <a href="https://prefix-dev.github.io/rattler-book/">"book"</a>.
 
 </v-clicks>
+  <a v-click href="https://prefix-dev.github.io/rattler-book/">Read the Rattler Book →</a>
 
 ::right::
 
@@ -2236,6 +2228,24 @@ layout: two-cols
 </a>
 
 <style scoped>
+.book-btn {
+  display: inline-block;
+  margin-top: 1.2rem;
+  padding: 0.55rem 1.3rem;
+  font-family: var(--tufte-serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: #fffff8 !important;
+  background: var(--tufte-accent, #c14a26);
+  border-radius: 6px;
+  text-decoration: none !important;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.18);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.book-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(0,0,0,0.22);
+}
 .book-shot {
   display: block;
   max-width: 22rem;
@@ -2363,6 +2373,23 @@ class: text-center
 - How to ship your own software with rattler-build or Pixi
 - Packaging and open source contributions can have a huge impact
 </div>
+
+<div class="slides-link mt-10">
+<em>Slides:</em> <a href="https://wolfv.github.io/keynote-reproducible-science-with-pixi">wolfv.github.io/keynote-reproducible-science-with-pixi</a>
+</div>
+
+<style scoped>
+.slides-link {
+  font-family: var(--tufte-serif);
+  font-size: 0.95rem;
+  color: var(--tufte-muted, #888);
+}
+.slides-link a {
+  font-family: var(--tufte-mono);
+  font-size: 0.9rem;
+  color: var(--tufte-accent, #c14a26);
+}
+</style>
 
 ---
 
