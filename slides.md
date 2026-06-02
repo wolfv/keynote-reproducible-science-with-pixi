@@ -714,7 +714,7 @@ Frame conda as a generic native-package system. The talk's earlier
 
 <v-clicks>
 
-- Community-maintained channel, **~28,000 feedstocks**
+- Community-maintained channel, **~28,000 feedstocks**, **5000 maintainers**
 - One **recipe** (feedstock) per package, one CI per recipe
 - Curated packages, need to get through a review first.
 - Differs from `pypi`, `crates.io` etc. **No developer-machine publishing**
@@ -736,8 +736,7 @@ Frame conda as a generic native-package system. The talk's earlier
 - **>10,000 bioinformatics tools**: aligners, variant callers, assemblers, …
 - Same model as conda-forge: one recipe per tool, community review, CI builds for Linux/macOS.
 - The de-facto way to install bioinformatics software — and the backbone of pipelines (Snakemake, Galaxy, nf-core).
-- Started by your host, **Prof. Johannes Köster**, and a large community.
-- *Bioconda, Nature Methods 2018* — one of the most-cited reproducibility papers in the field.
+- Started by your co-host, **Prof. Johannes Köster**, and a large community.
 
 </v-clicks>
 
@@ -754,79 +753,6 @@ Frame conda as a generic native-package system. The talk's earlier
 <!--
 Nod to the host. The point for students: there's already a curated home
 for their software; "finishing" it means a PR, not a private server.
--->
-
----
-
-# ...and emscripten-forge
-
-### conda-forge's sister channel — for the *browser* (WebAssembly)
-
-<br/>
-
-<v-clicks depth="2">
-
-- Same recipe model, different target: every package **recompiled to WebAssembly** (Emscripten).
-- Brings the conda ecosystem into the browser — **Python, R, C++, Octave**, even legacy Fortran libs.
-- Community-run, hosted on prefix.dev, built with the same rattler / rattler-build stack.
-- Powers **JupyterLite** and **`notebook.link`** — conda environments with *no server* (we'll see it shortly).
-
-</v-clicks>
-
-<div v-click class="mt-5 text-center text-[var(--tufte-accent,#c14a26)]">
-<em>Bioconda, HEP, emscripten-forge — one recipe model, many specialized communities.</em>
-</div>
-
-<!--
-The "sub-communities" point: the recipe model isn't just life sciences.
-emscripten-forge targets WASM and powers the browser notebooks later.
--->
-
----
-
-# How conda-forge ships a package
-
-<div class="cf-stage cf-ships-slide relative mt-6">
-
-<img src="./assets/conda-forge-flow.svg" class="w-full" alt="conda-forge flow" />
-
-<RecipeCard v-click="1" side="left" side-offset="30%" top="4%" width="60%" font-size="0.7rem">
-
-```yaml
-# recipe.yaml
-package:
-  name: btop
-  version: "1.4.5"
-
-source:
-  url: https://github.com/aristocratos/btop/archive/v${{ version }}.tar.gz
-  sha256: 4a4d…
-
-build:
-  number: 0
-  script: make && make install PREFIX=$PREFIX
-
-requirements:
-  build:
-    - ${{ compiler('cxx') }}
-    - make
-  host:
-    - libcxx
-```
-
-</RecipeCard>
-
-</div>
-
-<style>
-.slidev-layout:has(.cf-ships-slide) {
-  overflow: visible !important;
-}
-</style>
-
-<!--
-sources + recipe → CI → binary packages → channel.
-Say it in plain English while the diagram does the lifting.
 -->
 
 ---
@@ -1337,13 +1263,108 @@ you don't maintain the matrix, the bots chase upstream for you.
 -->
 
 ---
+layout: two-cols
+---
+
+# Case Study: a Whole Field Coordinating
+
+### High-Energy Physics, packaged on conda-forge — with a live dashboard
+
+<v-clicks depth="2">
+
+- HEP software (ROOT, LHAPDF, Pythia, …) used to mean CVMFS, bespoke builds, *"works only on lxplus"*.
+- **HEP Packaging Coordination** (IRIS-HEP, M. Feickert et al.) is getting **cross-platform** builds onto conda-forge.
+- Their org page is a **status dashboard**: every tool × every platform, version badges — grouped by *Analysis, Simulation, ATLAS / CMS / LHCb, Scikit-HEP, …*
+- Payoff: `pixi add root pyhf lhapdf` — reproducible analysis on your laptop (even **arm64 Mac**), CI, and the grid.
+
+</v-clicks>
+
+::right::
+
+<a v-click="1" href="https://github.com/hep-packaging-coordination" class="hep-shot">
+  <img src="/hep-coordination.png" alt="HEP Packaging Coordination dashboard" />
+</a>
+
+<div class="mt-2 text-xs italic opacity-70">
+live dashboard: <a href="https://github.com/hep-packaging-coordination">github.com/hep-packaging-coordination</a>
+</div>
+
+<style scoped>
+.hep-shot {
+  display: block;
+  border: 1px solid var(--tufte-rule);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.10);
+  background: #fffff8;
+}
+.hep-shot img { width: 100%; display: block; }
+</style>
+
+<!--
+The "you're not alone" slide. A whole experiment ecosystem coordinates
+its packaging on conda-forge and tracks it on a public dashboard. Ties
+back to Bioconda — communities, not lonely tarballs. Cross-platform incl.
+arm64 Mac is the headline.
+-->
+
+---
+layout: two-cols
+---
+
+# Building Packages: Directly with Pixi
+
+### no separate recipe — your `pixi.toml` *is* the build
+
+<v-clicks depth="2">
+
+- Add a `[package]` section → the workspace **builds itself**.
+- `sdl_example = { path = "." }` depends on *us*, which triggers the build.
+- `[package.build.backend]` picks **`pixi-build-cmake`** to compile the C++.
+- `[package.host-dependencies]` are the build's libs — here **SDL2**.
+- `pixi run start` builds it, then runs the executable.
+
+</v-clicks>
+
+::right::
+
+```toml
+[workspace]
+channels  = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-64", "osx-arm64"]
+preview   = ["pixi-build"]
+
+[dependencies]
+sdl_example = { path = "." }   # depend on ourselves → build
+
+[tasks]
+start = "sdl_example"
+test  = "sdl_example -h"
+
+[package]
+name    = "sdl_example"
+version = "0.1.0"
+
+[package.build.backend]
+name     = "pixi-build-cmake"
+version  = "0.3.*"
+
+[package.host-dependencies]
+sdl2 = ">=2.26.5,<3.0"   # present at build time
+```
+
+<!--
+The concrete "basic" build example before the polyglot diagram. The hook:
+no separate recipe file — the manifest you already have grows a [package]
+section and builds itself. SDL2 C++ executable, one `pixi run start`.
+-->
+
+---
 
 # Building Packages: `Pixi` as a Polyglot
 
 <v-clicks>
 
-- conda-forge has: C++, Rust, R, Fortran etc. compilers
-- Normally conda packages are binary.
 - We have `pixi build`: *source directory* into a conda package
 - **backend** per language
 
@@ -1371,17 +1392,6 @@ Don't read the bullets; let them land. Pivot straight to the demo.
 - One backend per ecosystem — each knows its own conventions
 
 </v-clicks>
-
-<div class="grid grid-cols-2 gap-x-8 gap-y-1 mt-3 text-sm">
-  <div v-click>• <code>pixi-build-rust</code> — Cargo projects</div>
-  <div v-click>• <code>pixi-build-python</code> — pyproject / setuptools</div>
-  <div v-click>• <code>pixi-build-cmake</code> — CMake</div>
-  <div v-click>• <code>pixi-build-r</code> — R packages</div>
-  <div v-click>• <code>pixi-build-mojo</code> — Mojo</div>
-  <div v-click>• <code>pixi-build-ros</code> — ROS</div>
-  <div v-click>• <code>pixi-build-rattler-build</code> — full <code>recipe.yaml</code></div>
-  <div v-click>• … or roll your own</div>
-</div>
 
 <div v-click class="mt-4">
 
@@ -1546,56 +1556,9 @@ so we fingerprint and re-check on every pixi run.
 layout: two-cols
 ---
 
-# Case Study: a Whole Field Coordinating
-
-### High-Energy Physics, packaged on conda-forge — with a live dashboard
-
-<v-clicks depth="2">
-
-- HEP software (ROOT, LHAPDF, Pythia, …) used to mean CVMFS, bespoke builds, *"works only on lxplus"*.
-- **HEP Packaging Coordination** (IRIS-HEP, M. Feickert et al.) is getting **cross-platform** builds onto conda-forge.
-- Their org page is a **status dashboard**: every tool × every platform, version badges — grouped by *Analysis, Simulation, ATLAS / CMS / LHCb, Scikit-HEP, …*
-- Payoff: `pixi add root pyhf lhapdf` — reproducible analysis on your laptop (even **arm64 Mac**), CI, and the grid.
-- Facilities follow: the **Purdue Analysis Facility** migrated conda → pixi.
-
-</v-clicks>
-
-::right::
-
-<a v-click="1" href="https://github.com/hep-packaging-coordination" class="hep-shot">
-  <img src="/hep-coordination.png" alt="HEP Packaging Coordination dashboard" />
-</a>
-
-<div class="mt-2 text-xs italic opacity-70">
-live dashboard: <a href="https://github.com/hep-packaging-coordination">github.com/hep-packaging-coordination</a>
-</div>
-
-<style scoped>
-.hep-shot {
-  display: block;
-  border: 1px solid var(--tufte-rule);
-  border-radius: 6px;
-  overflow: hidden;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.10);
-  background: #fffff8;
-}
-.hep-shot img { width: 100%; display: block; }
-</style>
-
-<!--
-The "you're not alone" slide. A whole experiment ecosystem coordinates
-its packaging on conda-forge and tracks it on a public dashboard. Ties
-back to Bioconda — communities, not lonely tarballs. Cross-platform incl.
-arm64 Mac is the headline.
--->
-
----
-layout: two-cols
----
-
 # Conda / Pixi vs. Containers
 
-### the question I always get
+### The question we always get
 
 <v-clicks depth="2">
 
@@ -1668,6 +1631,7 @@ CMD ["pixi", "run", "start"]
 
 ```bash
 # pixitainer: one command → an HPC-ready image
+$ pixi global install apptainer # on linux
 $ pixi global install -c https://prefix.dev/raphaelribes \
     -c conda-forge pixitainer
 $ pixi containerize -s          # → pixitainer.sif (Apptainer)
@@ -1699,56 +1663,35 @@ layout: two-cols
 
 - **emscripten-forge**: the conda ecosystem recompiled to **WebAssembly** — and **not just Python: full R and C++ kernels** run client-side too, plus Octave and legacy Fortran libs.
 - **JupyterLite** runs Jupyter *entirely in the browser*: a static site, no backend, no kernel server.
-- **`notebook.link`** (prefix.dev) ties them together: publish a notebook → get a link → anyone runs it live in their browser.
-- Same modern stack underneath — rattler/mamba solve, packages served from prefix.dev.
+- **`notebook.link`** ties them together: publish a notebook → get a link → anyone runs it live in their browser.
+- Same modern stack underneath — Rust solve in WASM, packages served from prefix.dev.
 - Reproducibility win: **zero-install** sharing for reviewers, students, and paper supplements.
 
 </v-clicks>
 
 ::right::
 
-<div class="nbl-art">
-<svg viewBox="0 0 300 210" class="w-full" preserveAspectRatio="xMidYMid meet">
-  <!-- browser frame -->
-  <rect x="10" y="10" width="280" height="190" rx="8" class="nbl-win" />
-  <rect x="10" y="10" width="280" height="30" rx="8" class="nbl-bar" />
-  <circle cx="26" cy="25" r="4" class="nbl-dot" />
-  <circle cx="40" cy="25" r="4" class="nbl-dot" />
-  <circle cx="54" cy="25" r="4" class="nbl-dot" />
-  <rect x="70" y="17" width="210" height="16" rx="8" class="nbl-url" />
-  <text x="80" y="29" class="nbl-url-text">notebook.link/abc123</text>
-  <!-- a cell -->
-  <rect x="26" y="56" width="248" height="26" rx="3" class="nbl-cell" />
-  <text x="36" y="73" class="nbl-code">import numpy as np; np.arange(6)**2</text>
-  <!-- output -->
-  <text x="36" y="104" class="nbl-out">array([ 0, 1, 4, 9, 16, 25])</text>
-  <!-- plot-ish -->
-  <rect x="26" y="118" width="248" height="50" rx="3" class="nbl-plot" />
-  <polyline points="34,160 70,148 106,150 142,132 178,138 214,116 250,120" class="nbl-line" />
-  <!-- wasm badge -->
-  <rect x="150" y="176" width="124" height="20" rx="10" class="nbl-badge" />
-  <text x="212" y="190" class="nbl-badge-text">running in WebAssembly</text>
-</svg>
-</div>
+<a href="https://notebook.link" class="nbl-shot">
+  <img src="/notebook-link.png" alt="a notebook running in the browser on notebook.link" />
+</a>
 
-<div class="mt-1 text-xs italic opacity-60">
+<div class="mt-2 text-xs italic opacity-60">
 Python · R · C++ · Octave — all in the tab, nothing installed.
 </div>
 
 <style scoped>
-.nbl-art svg { max-height: 9rem; display: block; margin: 0 auto; }
-.nbl-art .nbl-win { fill: #fffff8; stroke: #333; stroke-width: 1.4; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); }
-.nbl-art .nbl-bar { fill: #f0efe6; stroke: #333; stroke-width: 1.4; }
-.nbl-art .nbl-dot { fill: var(--tufte-muted, #aaa); }
-.nbl-art .nbl-url { fill: #fffff8; stroke: var(--tufte-rule, #ccc); stroke-width: 1; }
-.nbl-art .nbl-url-text { font: 10px "IBM Plex Mono", monospace; fill: var(--tufte-accent, #c14a26); }
-.nbl-art .nbl-cell { fill: rgba(193,74,38,0.05); stroke: var(--tufte-rule, #ccc); stroke-width: 1; }
-.nbl-art .nbl-code { font: 11px "IBM Plex Mono", monospace; fill: #222; }
-.nbl-art .nbl-out  { font: 11px "IBM Plex Mono", monospace; fill: #555; }
-.nbl-art .nbl-plot { fill: #fff; stroke: var(--tufte-rule, #ccc); stroke-width: 1; }
-.nbl-art .nbl-line { fill: none; stroke: var(--tufte-accent, #c14a26); stroke-width: 1.6; }
-.nbl-art .nbl-badge { fill: rgba(193,74,38,0.08); stroke: var(--tufte-accent, #c14a26); stroke-width: 1; }
-.nbl-art .nbl-badge-text { font: italic 9.5px "et-book", serif; fill: var(--tufte-accent, #c14a26); text-anchor: middle; }
+.nbl-shot {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  border: 1px solid var(--tufte-rule);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.14);
+  background: #fffff8;
+}
+.nbl-shot img { display: block; max-height: 52vh; max-width: 100%; width: auto; height: auto; }
 </style>
 
 <!--
@@ -1757,6 +1700,31 @@ the whole conda stack, compiled to WASM, runs in a browser tab with no
 server. Great for paper supplements and teaching.
 -->
 
+---
+
+# ...and emscripten-forge
+
+### conda-forge's sister channel — for the *browser* (WebAssembly)
+
+<br/>
+
+<v-clicks depth="2">
+
+- Same recipe model, different target: every package **recompiled to WebAssembly** (Emscripten).
+- Brings the conda ecosystem into the browser — **Python, R, C++, Octave**, even legacy Fortran libs.
+- Community-run, hosted on prefix.dev, built with the same rattler / rattler-build stack.
+- Powers **JupyterLite** and **`notebook.link`** — conda environments with *no server* (we'll see it shortly).
+
+</v-clicks>
+
+<div v-click class="mt-5 text-center text-[var(--tufte-accent,#c14a26)]">
+<em>Bioconda, HEP, emscripten-forge — one recipe model, many specialized communities.</em>
+</div>
+
+<!--
+The "sub-communities" point: the recipe model isn't just life sciences.
+emscripten-forge targets WASM and powers the browser notebooks later.
+-->
 
 ---
 layout: two-cols
@@ -1820,8 +1788,8 @@ layout: two-cols
 - The **lock file** travels: login node, every compute node, your laptop → the *same* env.
 - Multi-platform lock: develop on `osx-arm64`, run on `linux-64`, from **one manifest**.
 - Locked-down node with no network? Wrap it with **`pixitainer`** → one Apptainer image.
-- Plays nicely with the pipeline managers your field already uses:
-  - **Snakemake** *(also from the Köster lab)*, Nextflow, nf-core.
+
+- We're working on "rattler-fs" for instant mounting of environments
 
 </v-clicks>
 
@@ -1841,7 +1809,7 @@ $ sbatch run.sh
 ```
 
 <div v-click class="mt-4 text-sm text-[var(--tufte-accent,#c14a26)]">
-<em>The cluster runs exactly what passed on your laptop — by construction.</em>
+<em>The cluster runs exactly what passed on your laptop.</em>
 </div>
 
 <!--
@@ -1866,7 +1834,7 @@ layout: two-cols
   - **extract** the project and `pixi install` the exact env, or
   - **run** the embedded project right from the PDF.
 - The reproducibility dream: the artifact *is* the environment — code and paper travel together.
-- Experimental & hacky — but it makes the point. *(prefix-dev/pixi-pdf)*
+- Experimental & hacky: http://github.com/prefix-dev/pixi-pdf
 
 </v-clicks>
 
@@ -2384,49 +2352,28 @@ class: text-center
 # Thanks For Listening
 ### Feel Free to ask me Anything
 
-<div class="grid mt-10 grid-cols-2 gap-x-8 gap-y-6 my-6 justify-items-center">
+
+
+<div class="mt-10">
+
+### Takeaways
+
+- How to create reproducible environments with Pixi
+- The different Conda channels for science out there
+- How to ship your own software with rattler-build or Pixi
+- Packaging and open source contributions can have a huge impact
+</div>
+
+---
+
+# Our tools
+
+<div class="grid mt-5 grid-cols-2 gap-x-8 gap-y-3 my-6 justify-items-center">
   <a href="https://github.com/prefix-dev/pixi"><img src="/logos/pixi-banner.png" alt="pixi" class="max-h-30 object-contain drop-shadow-md" /></a>
   <a href="https://github.com/conda/rattler"><img src="/logos/rattler-banner.webp" alt="rattler" class="max-h-30 object-contain drop-shadow-md" /></a>
   <a href="https://github.com/prefix-dev/rattler-build"><img src="/logos/rattler-build-banner.webp" alt="rattler-build" class="max-h-30 object-contain drop-shadow-md" /></a>
   <a href="https://github.com/prefix-dev/resolvo"><img src="/logos/resolvo-banner.webp" alt="resolvo" class="max-h-30 object-contain drop-shadow-md" /></a>
 </div>
-
-# Putting It All Together
-
-<div class="grid grid-cols-2 gap-x-10 gap-y-2 mt-4">
-
-<div>
-
-<v-clicks depth="2">
-
-- **The environment is the hard part** — pin it with a `pixi.lock`, commit it, and your results survive.
-- **Finish your software.** A `recipe.yaml` + a PR to conda-forge / Bioconda turns a script into `pixi add mytool` for everyone.
-- **Trust what you install:** curated builds, hashed lock files, Sigstore transparency.
-
-</v-clicks>
-
-</div>
-
-<div>
-
-<v-clicks depth="2">
-
-- **Pixi and containers aren't rivals** — develop with pixi, ship the lock file inside an Apptainer/Docker image (`pixitainer`, `pixi-docker`).
-- **GPUs and HPC, reproducibly** — the CUDA stack is just packages; the lock file runs the same on your laptop and the cluster.
-- It's **fast, cross-platform, and fun** — and it's the same ecosystem your field already uses.
-
-</v-clicks>
-
-<div v-click class="mt-5 text-center text-[var(--tufte-accent,#c14a26)]">
-<em>Do the last 10%. Future-you (and your reviewers) will thank you.</em>
-</div>
-
-</div>
-
-</div>
-
----
-
 
 
 ---
